@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgb(0,0,0); 
+            background-color: rgba(0,0,0,0.4); 
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto; 
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%; 
+        }
+        .library {
+            margin-top: 20px;
+            border: 1px solid #000;
+            padding: 10px;
+            width: 300px;
+            display: none;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+
+        }
+        input{
+            margin-bottom: 10px;
+            padding: 8px;
+
+        }
+        button {
+            margin-right: 10px;
+            padding: 10px 15px;
+            font-size: 10px;
+            border-radius: 10px;
+            border: none;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 10px
+        }
+    </style>
+</head>
+<body>
+    <h1>My Library</h1>
+    <button id="addBookBtn"> Add New Book</button><br>
+    <button id="libraryBtn">View Library</button>
+    <div id="formModal" class="modal">
+        <div class="modal-content">
+            <h3>Enter Book Details</h3>
+            <input type="text" id="title" placeholder="book title"><br>
+            <input type="text" id="author" placeholder="author"><br>
+            <button id="saveBtn">Save Button</button>
+            <button id="closeBtn">Cancel</button>
+
+        </div>
+    </div>
+
+    <div id="library" class="library">
+        <h3>Library Books:</h3>
+    </div>
+
+    <script>
+        let books = [];
+
+        //select DOM elements
+        const modal = document.getElementById("formModal");
+        const addBookBtn = document.getElementById("addBookBtn");
+        const saveBtn = document.getElementById("saveBtn");
+        const closeBtn = document.getElementById("closeBtn");
+        const libraryBtn = document.getElementById("libraryBtn");
+        //open modal
+        addBookBtn.onclick = function() {
+            modal.style.display = "block";
+        }
+
+        //close modal
+        closeBtn.onclick = function() {
+            modal.style.display = "none";
+        }
+
+        //save book details
+    saveBtn.onclick = function() {
+        const title = document.getElementById("title").value;
+        const author = document.getElementById("author").value;
+
+    
+
+    const newBook = {
+        title: title,
+        author: author
+    };
+
+    books.push(newBook);
+    console.log(books);
+    console.log("full library:", books);
+
+    //close modal after saving
+    modal.style.display = "none";
+    }
+
+    libraryBtn.onclick = function() {
+        const libraryDiv = document.getElementById("library");
+        libraryDiv.innerHTML = ""; // Clear previous content
+        books.forEach(book => {
+            const bookEntry = document.createElement("div");
+            bookEntry.textContent = `Title: ${book.title}, Author: ${book.author}`;
+            libraryDiv.appendChild(bookEntry);
+        });
+        libraryDiv.style.display = "block"; // Show the library div
+    }
+    </script>
+</body>
+</html>
