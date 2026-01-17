@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+
+        button{
+            margin-right: 10px;
+            padding: 10px 15px;
+            font-size: 10px;
+            border-radius: 10px;
+            border: none;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 10px
+        }
+
+        button:hover{
+            background-color: #45a049;
+        }
+        #startBtn{
+            width: 100px;
+            height: 40px;
+            background-color: red;
+        }
+
+        #gameBoard{
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 5px;
+            margin-top: 20px;
+
+        }
+        .cell{
+            width: 100px;
+            height: 100px;
+            background-color: #fff;
+            border: 2px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        #gameStatus{
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            background-color: #e2e2e2;
+            padding: 10px;
+            border-radius: 5px;
+            width: fit-content;
+
+        }
+    </style>
+</head>
+<body>
+    <h2>Tic-Tac-Toe</h2>
+
+    <button id="startBtn">
+        Start Game
+    </button>
+    
+    <div id="choices">
+        <button id="chooseX">Choose X</button>
+        <button id="chooseO">Choose O</button>
+    </div>
+
+    <div id="gameStatus">
+        <!-- Game status will be displayed here -->
+         <h4>Game not yet started</h4>
+    </div>
+
+    <div id="gameBoard" style="margin-top:20px;">
+        <!-- Game board will be generated -->
+    </div>
+
+<script>
+    // 1. DOM elements
+const startBtn = document.getElementById('startBtn');
+const gameStatus = document.getElementById('gameStatus');
+const chooseX = document.getElementById('chooseX');
+const chooseO = document.getElementById('chooseO');
+const gameBoard = document.getElementById('gameBoard');
+
+// 2. Game Variables
+let aiPlayer = null;
+let gameActive = false; // Prevents clicking before starting or after winning
+
+// 3. Generate gameboard squares
+for (let i = 0; i < 9; i++) {
+    const cell = document.createElement('div');
+    cell.classList.add('cell');
+    cell.dataset.index = i;
+    gameBoard.appendChild(cell);
+}
+
+// 4. Start Button Logic
+startBtn.addEventListener('click', () => {
+    startBtn.style.backgroundColor = 'green';
+    startBtn.textContent = 'Game On!';
+    gameStatus.textContent = "Game Started! Choose X or O to begin.";
+    resetBoard(); // Clear board if a game was already played
+});
+
+// 5. Choosing playing marker
+chooseX.addEventListener('click', () => {
+    aiPlayer = 'O';
+    gameActive = true;
+    gameStatus.textContent = "You chose X! AI is O. Make your move.";
+});
+
+chooseO.addEventListener('click', () => {
+    aiPlayer = 'X';
+    gameActive = true;
+    gameStatus.textContent = "You chose O! AI is X. Make your move.";
+});
+
+// 6. Main Game Logic
+gameBoard.addEventListener('click', (e) => {
+    // Basic guards: Must be a cell, must be empty, game must be active, choice must be made
+    if (!gameActive || aiPlayer === null) return;
+    if (!e.target.classList.contains('cell') || e.target.textContent !== '') return;
+
+    // --- Player Turn ---
+    const playerMarker = aiPlayer === 'X' ? 'O' : 'X';
+    e.target.textContent = playerMarker;
+
+    if (checkAndDeclareWinner()) return; // Stop if player won
+
+    // --- AI Turn ---
+    // Wait a tiny bit so it feels more natural
+    setTimeout(() => {
+        const emptyCells = Array.from(document.querySelectorAll('.cell')).filter(cell => cell.textContent === '');
+        
+        if (emptyCells.length > 0 && gameActive) {
+            const aiMove = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            aiMove.textContent = aiPlayer;
+            checkAndDeclareWinner();
+        }
+    }, 300); 
+});
+
+// 7. Winner Checking Logic
+function checkWinner() {
+    const cells = document.querySelectorAll('.cell');
+    const winningCombinations = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+        [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+        [0, 4, 8], [2, 4, 6]             // Diagonals
+    ];
+
+    for (const combination of winningCombinations) {
+        const [a, b, c] = combination;
+        if (cells[a].textContent && 
+            cells[a].textContent === cells[b].textContent && 
+            cells[a].textContent === cells[c].textContent) {
+            
+            // Highlight the winning cells
+            [a, b, c].forEach(i => cells[i].style.backgroundColor = "#d4edda");
+            return cells[a].textContent;
+        }
+    }
+    return null;
+}
+
+function checkAndDeclareWinner() {
+    const winner = checkWinner();
+    if (winner) {
+        gameStatus.textContent = `🎉 Player ${winner} wins!`;
+        gameStatus.style.backgroundColor = "#d4edda";
+        gameActive = false;
+        return true;
+    }
+
+    // Check for draw
+    const allFilled = Array.from(document.querySelectorAll('.cell')).every(c => c.textContent !== '');
+    if (allFilled) {
+        gameStatus.textContent = "It's a Draw! 🤝";
+        gameActive = false;
+        return true;
+    }
+    return false;
+}
+
+// Helper to clear the board
+function resetBoard() {
+    const cells = document.querySelectorAll('.cell');
+    cells.forEach(cell => {
+        cell.textContent = '';
+        cell.style.backgroundColor = '#fff';
+    });
+    gameStatus.style.backgroundColor = '#e2e2e2';
+}
+</script>
+</body>
+</html>
